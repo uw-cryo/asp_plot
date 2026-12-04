@@ -311,7 +311,8 @@ class Icesat2Source(AltimetrySource):
         len : int, optional
             ATL06-SR segment length in meters, default is 40
         ats : int, optional
-            Along-track sigma, default is 20
+            Minimum along-track spread in meters: the distance between the
+            outermost photons that an extent must span, default is 20
         cnt : int, optional
             Minimum number of photons for segment, default is 10
         maxi : int, optional
