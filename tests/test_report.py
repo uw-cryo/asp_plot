@@ -81,6 +81,29 @@ def test_metadata_table_wraps_long_values():
     assert table_height(dates) > table_height(dates[:1])
 
 
+def test_processing_parameters_omit_incomplete_log_runtimes():
+    """Partial ASP logs must not turn into authoritative timings in the PDF."""
+    from asp_plot.report import ASPReportPDF, _add_processing_parameters_page
+
+    params = _minimal_params_dict()
+    params["stereo_run_time"] = "0 hours and 0 minutes"
+    params["mapproject"] = ["mapproject ref.tif left.tif left_map.tif"]
+    pdf = ASPReportPDF()
+    pdf.set_compression(False)
+    _add_processing_parameters_page(
+        pdf, params, report_command="asp_report --directory ./"
+    )
+    output = bytes(pdf.output())
+
+    assert b"Runtime Summary" not in output
+    for step in ("bundle_adjust", "stereo", "point2dem"):
+        assert params[f"{step}_run_time"].encode() not in output
+        assert params[step].encode() in output
+    assert params["reference_dem"].encode() in output
+    assert params["mapproject"][0].encode() in output
+    assert b"asp_report --directory ./" in output
+
+
 def test_compile_report_processing_parameters_on_page_two(dummy_image, tmp_path):
     """Processing Parameters should land on page 2, not the last page."""
     out = str(tmp_path / "layout.pdf")

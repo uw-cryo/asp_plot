@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Removed the Runtime Summary from `asp_report` PDFs because partial ASP logs can show zero minutes for a completed stereo run ([#240](https://github.com/uw-cryo/asp_plot/issues/240)).
+
 ## [3.7.0] - 2026-11-19
 
 In this release:

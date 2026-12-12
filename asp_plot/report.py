@@ -171,8 +171,8 @@ def compile_report(
     """
     Compile a PDF report with ASP processing results and plots.
 
-    Creates a structured PDF report with a title page, figure sections
-    with captions, and a processing parameters appendix.
+    Creates a structured PDF report with a title page, a processing
+    parameters page, and figure sections with captions.
 
     Parameters
     ----------
@@ -201,20 +201,19 @@ def compile_report(
 
     Notes
     -----
-    Required keys in processing_parameters_dict:
+    Keys used from processing_parameters_dict:
     - processing_timestamp: When the processing was performed
+    - asp_version: ASP version used
     - reference_dem: Path to reference DEM used
     - bundle_adjust: Bundle adjustment command
-    - bundle_adjust_run_time: Time to run bundle adjustment
     - stereo: Stereo command
-    - stereo_run_time: Time to run stereo
     - point2dem: Point2dem command
-    - point2dem_run_time: Time to run point2dem
-
-    Optional keys:
     - mapproject: list of reconstructed mapproject command strings (one per
       mapprojected input scene); rendered on the Processing Parameters page
       when present and non-empty.
+
+    ASP logs may cover only part of a step, so the report omits log-derived
+    run times rather than presenting them as elapsed processing times.
     """
     pdf = ASPReportPDF(report_title=report_title)
     pdf.alias_nb_pages()
@@ -606,7 +605,7 @@ def _render_command_block(pdf, label, cmd):
 
 
 def _add_processing_parameters_page(pdf, params, report_command):
-    """Add the Processing Parameters page (runtime table + commands).
+    """Add the reference DEM and processing commands to the report.
 
     Parameters
     ----------
@@ -621,9 +620,6 @@ def _add_processing_parameters_page(pdf, params, report_command):
     pdf.set_font("Helvetica", "B", 16)
     pdf.cell(0, 10, "Processing Parameters", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(4)
-
-    _add_runtime_table(pdf, params)
-    pdf.ln(6)
 
     ref_dem = params.get("reference_dem", "")
     if ref_dem:
@@ -741,35 +737,3 @@ def _add_metadata_table(pdf, metadata):
         pdf.set_y(y0 + row_h)
 
     pdf.ln(4)
-
-
-def _add_runtime_table(pdf, params):
-    """Add runtime summary table to the PDF.
-
-    Parameters
-    ----------
-    pdf : ASPReportPDF
-        The PDF document.
-    params : dict
-        Processing parameters dictionary.
-    """
-    pdf.set_font("Helvetica", "B", 11)
-    pdf.cell(0, 8, "Runtime Summary", new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(2)
-
-    col_w = (pdf.w - pdf.l_margin - pdf.r_margin) / 2
-
-    pdf.set_font("Helvetica", "B", 9)
-    pdf.set_fill_color(220, 220, 220)
-    pdf.cell(col_w, 7, "Step", border=1, fill=True)
-    pdf.cell(col_w, 7, "Runtime", border=1, fill=True, new_x="LMARGIN", new_y="NEXT")
-
-    pdf.set_font("Helvetica", "", 9)
-    for key, label in [
-        ("bundle_adjust_run_time", "Bundle Adjust"),
-        ("stereo_run_time", "Stereo"),
-        ("point2dem_run_time", "point2dem"),
-    ]:
-        runtime = params.get(key, "N/A")
-        pdf.cell(col_w, 7, label, border=1)
-        pdf.cell(col_w, 7, str(runtime), border=1, new_x="LMARGIN", new_y="NEXT")
